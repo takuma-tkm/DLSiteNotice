@@ -1,4 +1,4 @@
 name = "dlsite-notice"
 main = "src/index.js"
-compatibility_date = "2026-12-24"
+compatibility_date = "2026-12-23"
 compatibility_flags = ["nodejs_compat"]
