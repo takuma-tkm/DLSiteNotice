@@ -60,6 +60,12 @@ export default {
           ok: false,
           sent: shouldSend,
           error: err instanceof Error ? err.message : String(err),
+          envKeys: Object.keys(env || {}),
+          tokenType: typeof env?.LINE_CHANNEL_ACCESS_TOKEN,
+          tokenLength:
+            typeof env?.LINE_CHANNEL_ACCESS_TOKEN === "string"
+              ? env.LINE_CHANNEL_ACCESS_TOKEN.length
+              : null,
         },
         { status: 500 }
       );
