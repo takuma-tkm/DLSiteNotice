@@ -15,11 +15,6 @@ async function batchMain(env) {
   const results = await get24hRanking(RANKING_COUNT);
   console.log(`Fetched ${results.length} ranking items.`);
 
-  if (results.length === 0) {
-    console.log("No ranking items found. Skipping LINE broadcast.");
-    return { count: 0, skipped: true, results: [] };
-  }
-
   const carousels = results.map((result) => createFlexMessage(result));
   const messages = [
     {

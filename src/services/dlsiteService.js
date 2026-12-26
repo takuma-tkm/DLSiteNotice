@@ -46,5 +46,12 @@ export async function get24hRanking(count = 5) {
     });
   });
 
+  if (results.length === 0) {
+    const title = $("title").text().trim().slice(0, 100);
+    throw new Error(
+      `No ranking items found (status=${response.status}, url=${response.url}, htmlLength=${html.length}, title=${JSON.stringify(title)})`
+    );
+  }
+
   return results;
 }
