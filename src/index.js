@@ -39,21 +39,33 @@ export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     const shouldSend = url.searchParams.get("send") === "1";
+    const colo = request.cf?.colo ?? "unknown";
+    const country = request.cf?.country ?? "unknown";
+    console.log(`fetch invoked: send=${shouldSend}, colo=${colo}, country=${country}`);
 
     try {
       if (shouldSend) {
         const result = await batchMain(env);
-        return Response.json({ ok: true, sent: true, ...result });
+        return Response.json({ ok: true, sent: true, colo, country, ...result });
       }
 
       const results = await get24hRanking(RANKING_COUNT);
-      return Response.json({ ok: true, sent: false, count: results.length, results });
+      return Response.json({
+        ok: true,
+        sent: false,
+        colo,
+        country,
+        count: results.length,
+        results,
+      });
     } catch (err) {
-      console.error("Test fetch failed:", err);
+      console.error("Fetch execution failed:", err);
       return Response.json(
         {
           ok: false,
           sent: shouldSend,
+          colo,
+          country,
           error: err instanceof Error ? err.message : String(err),
           envKeys: Object.keys(env || {}),
           tokenType: typeof env?.LINE_CHANNEL_ACCESS_TOKEN,
@@ -68,12 +80,15 @@ export default {
   },
 
   // Cloudflare Cron Trigger から定期実行されるエントリポイント
+  // 自己 Service Binding 経由で fetch() を呼ぶことで [placement] を効かせる
   async scheduled(controller, env, ctx) {
-    try {
-      await batchMain(env);
-    } catch (err) {
-      console.error("BatchMain failed:", err);
-      throw err;
+    console.log("Scheduled trigger started. Dispatching to SELF binding...");
+    const res = await env.SELF.fetch("https://internal.local/?send=1");
+    const body = await res.text();
+    if (!res.ok) {
+      console.error(`SELF dispatch failed: HTTP ${res.status} - ${body}`);
+      throw new Error(`SELF dispatch failed: HTTP ${res.status} - ${body}`);
     }
+    console.log(`SELF dispatch succeeded: HTTP ${res.status} - ${body}`);
   },
 };
