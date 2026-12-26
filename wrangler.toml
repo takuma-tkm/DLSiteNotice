@@ -3,16 +3,12 @@ main = "src/index.js"
 compatibility_date = "2026-12-23"
 compatibility_flags = ["nodejs_compat"]
 
-# Cron は UTC 指定（例: "0 12 * * *" = 毎日 日本時間 21:00）
+# Cron は dlsitenotice-cron 側で実行するため空にする
 [triggers]
-crons = ["0 12 * * *"]
+crons = []
 
 [placement]
 region = "aws:ap-northeast-1"
-
-[[services]]
-binding = "SELF"
-service = "dlsitenotice"
 
 [observability.logs]
 enabled = true

@@ -78,17 +78,4 @@ export default {
       );
     }
   },
-
-  // Cloudflare Cron Trigger から定期実行されるエントリポイント
-  // 自己 Service Binding 経由で fetch() を呼ぶことで [placement] を効かせる
-  async scheduled(controller, env, ctx) {
-    console.log("Scheduled trigger started. Dispatching to SELF binding...");
-    const res = await env.SELF.fetch("https://internal.local/?send=1");
-    const body = await res.text();
-    if (!res.ok) {
-      console.error(`SELF dispatch failed: HTTP ${res.status} - ${body}`);
-      throw new Error(`SELF dispatch failed: HTTP ${res.status} - ${body}`);
-    }
-    console.log(`SELF dispatch succeeded: HTTP ${res.status} - ${body}`);
-  },
 };
